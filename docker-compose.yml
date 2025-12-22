@@ -1,0 +1,39 @@
+version: "3.3"
+
+services:
+  strapi:
+    build: .
+    container_name: strapi-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - PORT=1337
+      - DATABASE_CLIENT=sqlite
+      - DATABASE_FILENAME=/cs-cms-app/data/data.db # 将数据库文件放到挂载的卷中
+    ports:
+      - "1337:1337"
+    volumes:
+      - ./data:/cs-cms-app/data
+      - ./public/uploads:/cs-cms-app/public/uploads
+    networks:
+      - app-network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--quiet",
+          "--tries=1",
+          "--spider",
+          "http://localhost:1337/_health",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  app-network:
+    driver: bridge
